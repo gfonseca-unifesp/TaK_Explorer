@@ -1,7 +1,12 @@
 # 1. DINAMIC FUNCTION -----------------
+# NOTE on naming: `unique_taxa` counts distinct taxonomic lineage rows per
+# group. The abundance total is the summed Abundance/count column
+# (individuals or a density-style estimate depending on the source data),
+# NOT a count of underlying occurrence records; the two are not
+# interchangeable.
 calculate_TaK_shiny <- function(data, weight_vector) {
-  meta_cols <- c("Dataset", "Abundance", "Row_Sum_W", "Row_Sum_P", "Total_N", 
-                 "n_Obs", "n_Prop", "W_Obs", "W_Prop", "n_Lineages", "TR", "TC")
+  meta_cols <- c("Dataset", "Abundance", "Row_Sum_W", "Row_Sum_P", "Total_N",
+                 "n_Obs", "n_Prop", "W_Obs", "W_Prop", "unique_taxa", "TR", "TC")
   tax_cols <- setdiff(names(data), meta_cols)
   
   if(length(tax_cols) == 0) return(NULL)
@@ -28,7 +33,7 @@ calculate_TaK_shiny <- function(data, weight_vector) {
       W_Obs   = sum(Row_Sum_W, na.rm = TRUE),
       W_Prop  = sum(Row_Sum_P, na.rm = TRUE),
       Total_N = sum(Abundance, na.rm = TRUE),
-      n_Lineages = n(),
+      unique_taxa = n(),
       .groups = 'drop'
     ) %>%
     mutate(
