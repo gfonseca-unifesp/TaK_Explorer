@@ -49,7 +49,17 @@ def TaK(input_matrix, group_col="Phylum", dataset_col="Station", count_col="indi
         tax_cols = taxonomic_ranks
     # Get the number of taxonomic levels
     n_levels = len(tax_cols)
-    
+
+    # --- Record exclusion ---
+    # Rows with no identification at the highest taxonomic rank (e.g. Phylum)
+    # are removed before any calculation.
+    primary_col = taxonomic_ranks[0] if taxonomic_ranks is not None else group_col
+    unidentified = df[primary_col].isna() | df[primary_col].isin(["NA", ""])
+    if unidentified.any():
+        n_records = pd.to_numeric(df.loc[unidentified, count_col], errors="coerce").sum()
+        print(f"{round(float(n_records), 2):.15g} records with no identification at {primary_col} were excluded")
+        df = df.loc[~unidentified].reset_index(drop=True)
+
     # --- 1. Set the weighting scheme ---
     # Default is simple, i.e. all taxonomic ranks have same weight
     # If not simple, set a provided custom weighting scheme

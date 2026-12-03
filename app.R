@@ -357,6 +357,13 @@ Dataset_Class;P2;C2;;;;;100"
 
     tax_cols <- setdiff(names(df), c("Dataset", "Year", "Abundance"))
     v$data <- df %>% select(Dataset, any_of("Year"), all_of(tax_cols), Abundance) %>% as.data.frame()
+    # The editor keeps every uploaded row; the calculations drop these ones.
+    if (length(tax_cols) > 0) {
+      excluded <- exclude_unidentified(v$data, tax_cols[1])
+      if (!is.null(excluded$message)) {
+        showNotification(excluded$message, type = "warning", duration = 15)
+      }
+    }
     updateNumericInput(session, "row_count", value = nrow(v$data))
     updateTextInput(session, "weight_vec_str", value = paste(seq_along(tax_cols), collapse = ", "))
   })

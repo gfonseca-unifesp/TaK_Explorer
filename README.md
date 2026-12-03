@@ -103,13 +103,13 @@ that only got identified to a coarse rank, TC can swing hard depending on
 whether your sample happened to capture those dominant records.
 
 This isn't hypothetical — it's the reason the tab exists. Testing it
-against real ISA DeepData occurrence records, one single record (out of
-2,155) accounted for 72% of the Clarion-Clipperton Zone's total measured
-abundance and was identified only to Phylum; whether that one record was
-included in a random subsample moved the region's TC from **0.17 to
-0.50** — a three-fold difference from a single line of data — while TR for
-the same region barely moved at all (0.752 → 0.752) across the same
-subsampling range.
+against real ISA DeepData, one single lineage in the Clarion-Clipperton
+Zone (out of 2,154) — Nematoda identified only to Phylum, aggregating
+2,329 occurrence records — accounted for 72% of the region's total
+measured abundance; whether that lineage was included moved the region's
+TC from **0.17 to 0.50** — a three-fold difference from a single row of
+the aggregated table — while mean TR for the same region barely moved at
+all (0.753 at 10% vs. 0.752 at 100%) across the same subsampling range.
 
 **How to use it:** upload your data, go to the Sampling Sensitivity tab,
 set how many bootstrap draws and subsampling levels you want (defaults are
@@ -163,6 +163,21 @@ file (`.xlsx`/`.xls`, first sheet only) with:
 - An abundance/count column, auto-detected under any of these names:
   `individualCount`, `n`, `N`, `Abundance`, `abundance`, `count`. If none
   of these is found, every record is assumed to represent 1 individual.
+
+### Records with no identification are excluded
+
+Rows whose **highest rank** (the first taxonomic column, e.g. `Phylum`) is
+blank or `NA` are removed before any calculation — TR/TC, the plots, the
+tables and the rarefaction — in both the R app and `TaK_fun_2.py`, even if
+a finer rank is filled in. The app shows a notification when you load such
+data (e.g. *"18 records with no identification at Phylum were excluded"*);
+the number is the sum of the abundance column over the removed rows. The
+rows stay visible in the Data Editor. If your data names a genus or species
+but leaves the higher ranks empty, fill in the higher classification before
+uploading, or those rows will be dropped.
+
+In `ISA_DeepData_2026.csv` this removes a single CCZ row (all ranks empty,
+n = 18), leaving 2,815 lineages.
 
 CSV encoding is auto-detected and doesn't need to be UTF-8 — a file
 saved as Windows-1252/"ANSI" (the default of Excel's "Save as CSV" on

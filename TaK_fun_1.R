@@ -29,6 +29,23 @@ detect_csv_encoding <- function(path) {
   if (top %in% c("ASCII", "UTF-8")) "UTF-8" else "windows-1252"
 }
 
+# RECORD EXCLUSION -----------------
+# Rows with no identification at the highest taxonomic rank (the first
+# taxonomic column, e.g. Phylum) are removed before any calculation.
+# `message` is NULL when nothing was removed; "records" is the summed
+# Abundance of the removed rows.
+exclude_unidentified <- function(data, tax_col) {
+  value <- as.character(data[[tax_col]])
+  drop <- is.na(value) | value %in% c("NA", "")
+  if (!any(drop)) return(list(data = data, message = NULL))
+  n_records <- sum(suppressWarnings(as.numeric(as.character(data$Abundance[drop]))), na.rm = TRUE)
+  list(
+    data = data[!drop, , drop = FALSE],
+    message = sprintf("%s records with no identification at %s were excluded",
+                      format(round(n_records, 2), scientific = FALSE, trim = TRUE), tax_col)
+  )
+}
+
 # 1. CORE FUNCTION -----------------
 # NOTE on naming: `unique_taxa` counts distinct taxonomic lineage rows per
 # group. The abundance total is the summed Abundance/count column
@@ -57,6 +74,10 @@ calculate_TaK_shiny <- function(data, weight_vector, primary_col = "Dataset", ra
   if (length(tax_cols) == 0) return(NULL)
   if (is.null(rank_col) || !(rank_col %in% tax_cols)) rank_col <- tax_cols[1]
   if (!(primary_col %in% names(data))) primary_col <- "Dataset"
+
+  excluded <- exclude_unidentified(data, tax_cols[1])
+  if (!is.null(excluded$message)) message(excluded$message)
+  data <- excluded$data
 
   weights <- if (length(weight_vector) != length(tax_cols))
     seq_along(tax_cols) else weight_vector
@@ -119,6 +140,10 @@ rarefy_tak <- function(data, weight_vector, primary_col = "Dataset",
   tax_cols <- setdiff(names(data), meta_cols)
   if (length(tax_cols) == 0) return(NULL)
   if (!(primary_col %in% names(data))) primary_col <- "Dataset"
+
+  excluded <- exclude_unidentified(data, tax_cols[1])
+  if (!is.null(excluded$message)) message(excluded$message)
+  data <- excluded$data
 
   weights <- if (length(weight_vector) != length(tax_cols))
     seq_along(tax_cols) else weight_vector
